@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图算法教学 · 双练习区 + 权重演示</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(150deg, #e9f0f5 0%, #dbe5ed 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .main-container {
+            max-width: 1500px;
+            width: 100%;
+        }
+        /* 原有演示卡片 (略调整) */
+        .demo-card {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 25px 40px -15px #1f3b4c;
+        }
+        h1 {
+            font-weight: 600;
+            font-size: 2rem;
+            color: #153e54;
+            margin: 0 0 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        h1 small {
+            font-size: 1rem;
+            background: #a3c6e0;
+            color: #0a2a3a;
+            padding: 6px 18px;
+            border-radius: 40px;
+        }
+        .canvas-wrapper {
+            background: #ffffffc0;
+            border-radius: 32px;
+            padding: 20px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.03), 0 15px 25px -8px #0b2b3b;
+            margin: 15px 0 20px 0;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            background: #ffffffd0;
+            padding: 15px 25px;
+            border-radius: 50px;
+            backdrop-filter: blur(4px);
+        }
+        button {
+            background: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #153e54;
+            box-shadow: 0 6px 12px rgba(0, 30, 40, 0.1);
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #ffffff;
+            font-size: 0.95rem;
+        }
+        button.primary {
+            background: #1f6d9b;
+            color: white;
+        }
+        button:hover {
+            background: #d5e9f5;
+            transform: scale(1.02);
+        }
+        button.primary:hover {
+            background: #2b82b5;
+        }
+        .info-bar {
+            margin-left: auto;
+            display: flex;
+            gap: 25px;
+        }
+        .badge, .queue-display {
+            background: #e1eff8;
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #154152;
+            box-shadow: inset 0 1px 4px #b0d0e5;
+        }
+        .legend {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin: 15px 0 0 10px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .color-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 20px;
+        }
+
+        /* 双练习区布局 */
+        .practice-row {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .practice-card {
+            flex: 1 1 400px;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 36px;
+            padding: 22px;
+            box-shadow: 0 20px 30px -10px #1d3e51;
+            transition: 0.2s;
+            border: 1px solid #ffffffb0;
+        }
+        .practice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 0 8px;
+        }
+        .practice-header h2 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #16445c;
+            letter-spacing: -0.3px;
+        }
+        .practice-header span {
+            background: #2b758e20;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+        .practice-canvas {
+            background: #ffffffd0;
+            border-radius: 28px;
+            padding: 15px;
+            box-shadow: inset 0 2px 5px #00000010, 0 8px 18px -8px #0f3a4c;
+        }
+        canvas.practice {
+            width: 100%;
+            height: auto;
+            background: white;
+            border-radius: 22px;
+            display: block;
+            cursor: pointer;
+        }
+        .practice-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            padding: 0 12px;
+        }
+        .message {
+            background: #fff4d0;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #9b6f0b;
+            border-left: 5px solid #f1b04a;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-icon {
+            font-size: 1.2rem;
+            padding: 8px 18px;
+        }
+        .weight-note {
+            font-size: 0.85rem;
+            color: #3f5f72;
+            margin-left: 15px;
+        }
+        hr {
+            border: 1px solid #b9d5e9;
+            margin: 30px 0 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <!-- 原有演示区（稍作修改，添加权重） -->
+    <div class="demo-card">
+        <h1>📘 图算法演示 · 带权重 <small>点击节点切换起点 | 逐步执行</small></h1>
+        <div class="canvas-wrapper">
+            <canvas id="graphCanvas" width="900" height="500"></canvas>
+        </div>
+        <div class="control-panel">
+            <div class="btn-group">
+                <button id="btnBfs" class="primary">🔵 BFS 模式</button>
+                <button id="btnDfs">🟢 DFS 模式</button>
+                <button id="btnStep">⏯️ 下一步</button>
+                <button id="btnReset">⟲ 重置</button>
+            </div>
+            <div class="info-bar">
+                <div class="badge" id="algoLabel">广度优先 BFS</div>
+                <div class="queue-display" id="queueDisplay">队列: [ 0 ]</div>
+            </div>
+        </div>
+        <div class="legend">
+            <div class="legend-item"><span class="color-dot" style="background:#2ecc71;"></span> 已访问</div>
+            <div class="legend-item"><span class="color-dot" style="background:#f39c12;"></span> 当前节点</div>
+            <div class="legend-item"><span class="color-dot" style="background:#ffe082;"></span> 等待中</div>
+            <div class="legend-item"><span class="color-dot" style="background:#ecf0f1; border:2px solid #95a5a6;"></span> 未访问</div>
+            <div class="legend-item"><span class="color-dot" style="background:#3498db;"></span> 已遍历边</div>
+            <div class="weight-note">⚖️ 边上数字为权重 (仅演示)</div>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- 双练习区: BFS 练习 & DFS 练习 -->
+    <div class="practice-row">
+        <!-- BFS 练习卡 -->
+        <div class="practice-card">
+            <div class="practice-header">
+                <h2>🔵 BFS 练习</h2>
+                <span>点击节点按广度优先顺序</span>
+            </div>
+            <div class="practice-canvas">
+                <canvas id="bfsPracticeCanvas" class="practice" width="500" height="350"></canvas>
+            </div>
+            <div class="practice-footer">
+                <div class="message" id="bfsMessage">✅ 等待开始</div>
+                <div class="btn-group">
+                    <button class="btn-icon" id="bfsReset">↺ 重置</button>
+                    <button class="btn-icon" id="bfsRandom">🎲 随机题目</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DFS 练习卡 -->
+        <div class="practice-card">
+            <div class="practice-header">
+                <h2>🟢 DFS 练习</h2>
+                <span>点击节点按深度优先顺序</span>
+            </div>
+            <div class="practice-canvas">
+                <canvas id="dfsPracticeCanvas" class="practice" width="500" height="350"></canvas>
+            </div>
+            <div class="practice-footer">
+                <div class="message" id="dfsMessage">✅ 等待开始</div>
+                <div class="btn-group">
+                    <button class="btn-icon" id="dfsReset">↺ 重置</button>
+                    <button class="btn-icon" id="dfsRandom">🎲 随机题目</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 原有演示区代码 (修改添加权重) ----------
+        // 节点坐标 (不变)
+        const demoNodes = [
+            { id: 0, x: 220, y: 150 },
+            { id: 1, x: 420, y: 100 },
+            { id: 2, x: 200, y: 300 },
+            { id: 3, x: 620, y: 150 },
+            { id: 4, x: 450, y: 320 },
+            { id: 5, x: 680, y: 350 },
+            { id: 6, x: 300, y: 420 }
+        ];
+
+        // 边 (无向) 并生成随机权重 (1-9)
+        const demoEdges = [[0,1], [0,2], [1,3], [1,4], [2,4], [2,6], [3,5], [4,5], [4,6]];
+        const demoEdgeWeights = new Map();
+        demoEdges.forEach(([u,v]) => {
+            const key = u < v ? `${u}-${v}` : `${v}-${u}`;
+            demoEdgeWeights.set(key, Math.floor(Math.random() * 9) + 1);
+        });
+
+        // 邻接表
+        const demoAdj = demoNodes.map(() => []);
+        demoEdges.forEach(([u, v]) => {
+            demoAdj[u].push(v);
+            demoAdj[v].push(u);
+        });
+        demoAdj.forEach(list => list.sort((a,b) => a - b));
+
+        // 演示状态
+        let demoAlgo = 'bfs';
+        let demoStart = 0;
+        let demoVisited = new Set();
+        let demoVisitedEdges = new Set();
+        let demoFrontier = [];
+        let demoCurrent = null;
+        let demoFinished = false;
+
+        function demoReset() {
+            demoVisited.clear();
+            demoVisitedEdges.clear();
+            demoFrontier = demoAlgo === 'bfs' ? [demoStart] : [demoStart];
+            demoCurrent = null;
+            demoFinished = false;
+            demoDraw();
+            demoUpdateInfo();
+        }
+
+        function demoStep() {
+            if (demoFinished) { alert('演示已完成，请重置'); return; }
+            if (demoAlgo === 'bfs') demoStepBfs();
+            else demoStepDfs();
+            demoDraw();
+            demoUpdateInfo();
+        }
+
+        function demoStepBfs() {
+            if (demoFrontier.length === 0) { demoFinished = true; return; }
+            const node = demoFrontier.shift();
+            demoCurrent = node;
+            if (!demoVisited.has(node)) demoVisited.add(node);
+            for (let nb of demoAdj[node]) {
+                if (!demoVisited.has(nb) && !demoFrontier.includes(nb)) {
+                    demoFrontier.push(nb);
+                    const key = node < nb ? `${node}-${nb}` : `${nb}-${node}`;
+                    demoVisitedEdges.add(key);
+                }
+            }
+            if (demoFrontier.length === 0) demoFinished = true;
+        }
+
+        function demoStepDfs() {
+            if (demoFrontier.length === 0) { demoFinished = true; return; }
+            const node = demoFrontier.pop();
+            demoCurrent = node;
+            if (!demoVisited.has(node)) demoVisited.add(node);
+            const neighbors = demoAdj[node];
+            for (let i = neighbors.length - 1; i >= 0; i--) {
+                const nb = neighbors[i];
+                if (!demoVisited.has(nb) && !demoFrontier.includes(nb)) {
+                    demoFrontier.push(nb);
+                    const key = node < nb ? `${node}-${nb}` : `${nb}-${node}`;
+                    demoVisitedEdges.add(key);
+                }
+            }
+            if (demoFrontier.length === 0) demoFinished = true;
+        }
+
+        // 绘制演示图 (带权重)
+        const demoCanvas = document.getElementById('graphCanvas');
+        const demoCtx = demoCanvas.getContext('2d');
+
+        function demoDraw() {
+            demoCtx.clearRect(0, 0, demoCanvas.width, demoCanvas.height);
+            // 绘制灰色底边
+            demoCtx.beginPath();
+            demoCtx.strokeStyle = '#ccd7e0';
+            demoCtx.lineWidth = 3;
+            demoEdges.forEach(([u,v]) => {
+                const from = demoNodes[u], to = demoNodes[v];
+                demoCtx.moveTo(from.x, from.y);
+                demoCtx.lineTo(to.x, to.y);
+            });
+            demoCtx.stroke();
+
+            // 绘制高亮边
+            demoCtx.beginPath();
+            demoCtx.strokeStyle = '#3498db';
+            demoCtx.lineWidth = 5;
+            demoVisitedEdges.forEach(edgeKey => {
+                const [a,b] = edgeKey.split('-').map(Number);
+                const from = demoNodes[a], to = demoNodes[b];
+                demoCtx.moveTo(from.x, from.y);
+                demoCtx.lineTo(to.x, to.y);
+            });
+            demoCtx.stroke();
+
+            // 绘制权重
+            demoCtx.font = 'bold 14px "JetBrains Mono", monospace';
+            demoCtx.fillStyle = '#2c3e50';
+            demoCtx.shadowColor = '#ffffff';
+            demoCtx.shadowBlur = 4;
+            demoEdges.forEach(([u,v]) => {
+                const from = demoNodes[u], to = demoNodes[v];
+                const mx = (from.x + to.x)/2, my = (from.y + to.y)/2;
+                const key = u < v ? `${u}-${v}` : `${v}-${u}`;
+                const w = demoEdgeWeights.get(key);
+                demoCtx.fillText(w, mx-10, my-10);
+            });
+            demoCtx.shadowBlur = 0;
+
+            // 绘制节点
+            demoNodes.forEach(node => {
+                const {id, x, y} = node;
+                let color = '#ecf0f1', borderColor = '#95a5a6', borderWidth = 3;
+                if (demoVisited.has(id)) { color = '#2ecc71'; borderColor = '#27ae60'; }
+                if (demoFrontier.includes(id) && !demoVisited.has(id)) { color = '#ffe082'; borderColor = '#f39c12'; }
+                if (demoCurrent === id) { color = '#f39c12'; borderColor = '#e67e22'; borderWidth = 5; }
+                demoCtx.beginPath();
+                demoCtx.arc(x, y, 22, 0, 2*Math.PI);
+                demoCtx.fillStyle = color;
+                demoCtx.fill();
+                demoCtx.strokeStyle = borderColor;
+                demoCtx.lineWidth = borderWidth;
+                demoCtx.stroke();
+                demoCtx.font = 'bold 16px "Segoe UI"';
+                demoCtx.fillStyle = '#1e2f3d';
+                demoCtx.fillText(id, x-10, y+6);
+            });
+            // 起点旗
+            const s = demoNodes[demoStart];
+            demoCtx.font = '24px sans-serif';
+            demoCtx.fillText('🚩', s.x-35, s.y-30);
+        }
+
+        function demoUpdateInfo() {
+            document.getElementById('algoLabel').innerText = demoAlgo === 'bfs' ? '广度优先 BFS' : '深度优先 DFS';
+            let disp = demoAlgo === 'bfs' ? '队列: [ ' + demoFrontier.join(' · ') + ' ]' : '栈: [ ' + demoFrontier.slice().reverse().join(' · ') + ' ]';
+            document.getElementById('queueDisplay').innerText = disp;
+        }
+
+        // 演示区事件
+        demoCanvas.addEventListener('click', (e) => {
+            const rect = demoCanvas.getBoundingClientRect();
+            const scaleX = demoCanvas.width / rect.width;
+            const scaleY = demoCanvas.height / rect.height;
+            const mx = (e.clientX - rect.left) * scaleX;
+            const my = (e.clientY - rect.top) * scaleY;
+            let minDist = 30, selected = null;
+            demoNodes.forEach(n => {
+                const d = Math.hypot(n.x - mx, n.y - my);
+                if (d < minDist) { minDist = d; selected = n.id; }
+            });
+            if (selected !== null) { demoStart = selected; demoReset(); }
+        });
+
+        document.getElementById('btnBfs').addEventListener('click', () => {
+            demoAlgo = 'bfs';
+            document.getElementById('btnBfs').classList.add('primary');
+            document.getElementById('btnDfs').classList.remove('primary');
+            demoReset();
+        });
+        document.getElementById('btnDfs').addEventListener('click', () => {
+            demoAlgo = 'dfs';
+            document.getElementById('btnDfs').classList.add('primary');
+            document.getElementById('btnBfs').classList.remove('primary');
+            demoReset();
+        });
+        document.getElementById('btnStep').addEventListener('click', demoStep);
+        document.getElementById('btnReset').addEventListener('click', demoReset);
+        demoReset();
+
+        // ---------- 辅助函数：随机生成练习图 (节点4~6个，边带权) ----------
+        function generateRandomGraph(seedOffset = 0) {
+            const nodeCount = Math.floor(Math.random() * 3) + 4; // 4~6
+            // 随机布置节点坐标 (避免重叠)
+            const nodes = [];
+            for (let i = 0; i < nodeCount; i++) {
+                // 尽量分散
+                let x, y, ok;
+                do {
+                    ok = true;
+                    x = 100 + Math.random() * 300;
+                    y = 70 + Math.random() * 210;
+                    for (let j = 0; j < i; j++) {
+                        if (Math.hypot(x - nodes[j].x, y - nodes[j].y) < 70) { ok = false; break; }
+                    }
+                } while (!ok);
+                nodes.push({ id: i, x: Math.floor(x), y: Math.floor(y) });
+            }
+            // 生成随机边 (保证连通，大约1.5倍节点数)
+            const edges = [];
+            const adj = Array.from({ length: nodeCount }, () => []);
+            // 先构造一棵随机生成树保证连通
+            const connected = new Set([0]);
+            while (connected.size < nodeCount) {
+                const from = Array.from(connected)[Math.floor(Math.random() * connected.size)];
+                const to = Math.floor(Math.random() * nodeCount);
+                if (!connected.has(to) && from !== to) {
+                    connected.add(to);
+                    edges.push([from, to]);
+                    adj[from].push(to);
+                    adj[to].push(from);
+                }
+            }
+            // 额外随机添加一些边 (0~3条)
+            const extra = Math.floor(Math.random() * 4);
+            for (let e = 0; e < extra; e++) {
+                let u = Math.floor(Math.random() * nodeCount);
+                let v = Math.floor(Math.random() * nodeCount);
+                if (u !== v && !edges.some(([a,b]) => (a===u&&b===v) || (a===v&&b===u))) {
+                    edges.push([u, v]);
+                    adj[u].push(v);
+                    adj[v].push(u);
+                }
+            }
+            // 排序邻接表
+            adj.forEach(list => list.sort((a,b) => a - b));
+            // 生成随机权重
+            const weights = new Map();
+            edges.forEach(([u,v]) => {
+                const key = u < v ? `${u}-${v}` : `${v}-${u}`;
+                weights.set(key, Math.floor(Math.random() * 8) + 2); // 2~9
+            });
+            return { nodes, edges, adj, weights, nodeCount };
+        }
+
+        // ---------- 练习区基类 ----------
+        class PracticeArea {
+            constructor(canvasId, mode, messageId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.mode = mode; // 'bfs' 或 'dfs'
+                this.messageEl = document.getElementById(messageId);
+                this.graph = null;
+                this.history = []; // 存储状态快照 { visited Set, frontier Array, visitedEdges Set, current }
+                this.currentState = null;
+                this.initRandomGraph();
+                this.attachEvents();
+            }
+
+            initRandomGraph() {
+                const { nodes, edges, adj, weights, nodeCount } = generateRandomGraph();
+                this.graph = { nodes, edges, adj, weights, nodeCount };
+                this.resetState();
+            }
+
+            resetState() {
+                if (!this.graph) return;
+                const start = 0; // 固定以0为起点
+                this.currentState = {
+                    visited: new Set(),
+                    frontier: this.mode === 'bfs' ? [start] : [start],
+                    visitedEdges: new Set(),
+                    current: null,
+                    finished: false,
+                };
+                this.history = [this.cloneState(this.currentState)]; // 初始快照
+                this.draw();
+                this.setMessage('✅ 选择下一个节点');
+            }
+
+            cloneState(state) {
+                return {
+                    visited: new Set(state.visited),
+                    frontier: [...state.frontier],
+                    visitedEdges: new Set(state.visitedEdges),
+                    current: state.current,
+                    finished: state.finished,
+                };
+            }
+
+            setMessage(text, isError = false) {
+                this.messageEl.innerText = text;
+                this.messageEl.style.background = isError ? '#ffd0d0' : '#fff4d0';
+                this.messageEl.style.borderLeftColor = isError ? '#e05a5a' : '#f1b04a';
+            }
+
+            // 检查点击节点是否是合法的下一步
+            isLegalNext(nodeId) {
+                const state = this.currentState;
+                if (state.finished) return false;
+                if (state.visited.has(nodeId)) return false; // 已访问
+                // 必须位于 frontier 的头部/顶部
+                if (this.mode === 'bfs') {
+                    return state.frontier.length > 0 && state.frontier[0] === nodeId;
+                } else { // dfs
+                    return state.frontier.length > 0 && state.frontier[state.frontier.length - 1] === nodeId;
+                }
+            }
+
+            // 执行一步 (假设 nodeId 合法)
+            applyStep(nodeId) {
+                const state = this.currentState;
+                const node = nodeId;
+                // 类似 step 操作
+                if (this.mode === 'bfs') {
+                    // 从队首移除 (node 一定是队首)
+                    if (state.frontier[0] !== node) console.error('bfs mismatch');
+                    state.frontier.shift();
+                } else {
+                    // 从栈顶移除
+                    if (state.frontier[state.frontier.length-1] !== node) console.error('dfs mismatch');
+                    state.frontier.pop();
+                }
+                state.visited.add(node);
+                state.current = node;
+
+                const neighbors = this.graph.adj[node];
+                // 加入未访问且不在边界中的邻居
+                if (this.mode === 'bfs') {
+                    for (let nb of neighbors) {
+                        if (!state.visited.has(nb) && !state.frontier.includes(nb)) {
+                            state.frontier.push(nb);
+                            const key = node < nb ? `${node}-${nb}` : `${nb}-${node}`;
+                            state.visitedEdges.add(key);
+                        }
+                    }
+                } else {
+                    // dfs 逆序压入，使小id优先弹出
+                    for (let i = neighbors.length - 1; i >= 0; i--) {
+                        const nb = neighbors[i];
+                        if (!state.visited.has(nb) && !state.frontier.includes(nb)) {
+                            state.frontier.push(nb);
+                            const key = node < nb ? `${node}-${nb}` : `${nb}-${node}`;
+                            state.visitedEdges.add(key);
+                        }
+                    }
+                }
+
+                if (state.frontier.length === 0) state.finished = true;
+                // 保存历史快照 (仅当成功步骤)
+                this.history.push(this.cloneState(state));
+            }
+
+            // 回退一步
+            revertStep() {
+                if (this.history.length <= 1) return false; // 至少保留初始状态
+                this.history.pop(); // 移除当前错误状态
+                this.currentState = this.cloneState(this.history[this.history.length - 1]);
+                this.draw();
+                this.setMessage('↩ 已退回一步，请重新选');
+                return true;
+            }
+
+            handleCanvasClick(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                const scaleX = this.canvas.width / rect.width;
+                const scaleY = this.canvas.height / rect.height;
+                const mx = (e.clientX - rect.left) * scaleX;
+                const my = (e.clientY - rect.top) * scaleY;
+                let minDist = 25, selected = null;
+                this.graph.nodes.forEach(n => {
+                    const d = Math.hypot(n.x - mx, n.y - my);
+                    if (d < minDist) { minDist = d; selected = n.id; }
+                });
+                if (selected === null) return;
+
+                if (this.isLegalNext(selected)) {
+                    this.applyStep(selected);
+                    this.draw();
+                    if (this.currentState.finished) {
+                        this.setMessage('🎉 完成！');
+                    } else {
+                        this.setMessage('✅ 正确，继续');
+                    }
+                } else {
+                    // 错误：回退一步并提示
+                    const reverted = this.revertStep();
+                    if (reverted) {
+                        this.setMessage('❌ 选错，退回一步', true);
+                    } else {
+                        this.setMessage('❌ 错误且无法回退 (已是最初)', true);
+                    }
+                    this.draw();
+                }
+            }
+
+            draw() {
+                const { nodes, edges, weights } = this.graph;
+                const state = this.currentState;
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // 绘制灰色底边
+                ctx.beginPath();
+                ctx.strokeStyle = '#ccd7e0';
+                ctx.lineWidth = 2.5;
+                edges.forEach(([u,v]) => {
+                    const from = nodes[u], to = nodes[v];
+                    ctx.moveTo(from.x, from.y);
+                    ctx.lineTo(to.x, to.y);
+                });
+                ctx.stroke();
+
+                // 绘制高亮边
+                ctx.beginPath();
+                ctx.strokeStyle = '#3498db';
+                ctx.lineWidth = 4;
+                state.visitedEdges.forEach(edgeKey => {
+                    const [a,b] = edgeKey.split('-').map(Number);
+                    const from = nodes[a], to = nodes[b];
+                    ctx.moveTo(from.x, from.y);
+                    ctx.lineTo(to.x, to.y);
+                });
+                ctx.stroke();
+
+                // 绘制权重
+                ctx.font = 'bold 13px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#1a4c64';
+                ctx.shadowColor = '#fff';
+                ctx.shadowBlur = 3;
+                edges.forEach(([u,v]) => {
+                    const from = nodes[u], to = nodes[v];
+                    const mx = (from.x + to.x)/2, my = (from.y + to.y)/2;
+                    const key = u < v ? `${u}-${v}` : `${v}-${u}`;
+                    const w = weights.get(key);
+                    ctx.fillText(w, mx-8, my-8);
+                });
+                ctx.shadowBlur = 0;
+
+                // 节点
+                nodes.forEach(node => {
+                    const {id, x, y} = node;
+                    let color = '#ecf0f1', borderColor = '#95a5a6', borderWidth = 2.5;
+                    if (state.visited.has(id)) { color = '#2ecc71'; borderColor = '#27ae60'; }
+                    if (state.frontier.includes(id) && !state.visited.has(id)) { color = '#ffe082'; borderColor = '#f39c12'; }
+                    if (state.current === id) { color = '#f39c12'; borderColor = '#e67e22'; borderWidth = 4; }
+                    ctx.beginPath();
+                    ctx.arc(x, y, 20, 0, 2*Math.PI);
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                    ctx.strokeStyle = borderColor;
+                    ctx.lineWidth = borderWidth;
+                    ctx.stroke();
+                    ctx.font = 'bold 15px "Segoe UI"';
+                    ctx.fillStyle = '#1e3a4b';
+                    ctx.fillText(id, x-8, y+6);
+                });
+                // 起点旗 (0)
+                const s = nodes[0];
+                ctx.font = '22px sans-serif';
+                ctx.fillText('🚩', s.x-30, s.y-25);
+            }
+
+            attachEvents() {
+                this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+                // 绑定重置和随机按钮
+                const resetId = this.mode === 'bfs' ? 'bfsReset' : 'dfsReset';
+                const randId = this.mode === 'bfs' ? 'bfsRandom' : 'dfsRandom';
+                document.getElementById(resetId).addEventListener('click', () => {
+                    this.resetState();
+                    this.draw();
+                });
+                document.getElementById(randId).addEventListener('click', () => {
+                    this.initRandomGraph();
+                    this.draw();
+                });
+            }
+        }
+
+        // 初始化练习区
+        const bfsPractice = new PracticeArea('bfsPracticeCanvas', 'bfs', 'bfsMessage');
+        const dfsPractice = new PracticeArea('dfsPracticeCanvas', 'dfs', 'dfsMessage');
+    })();
+</script>
+</body>
+</html>
